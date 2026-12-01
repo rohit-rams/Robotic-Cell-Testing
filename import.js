@@ -26,18 +26,23 @@ const rows = parse(fs.readFileSync(src, "utf8").replace(/\uFEFF/g, ""));
 const field = (n) => mask(((rows.find((r) => r[0] === n) || [])[1] || "").trim());
 const file = path.join(__dirname, "results.json");
 const data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { tests: [], devices: {} };
-const tests = [], results = {};
+const results = {};
+const same = (a, b) => a.module.toLowerCase() === b.module.toLowerCase() && a.name.toLowerCase() === b.name.toLowerCase();
+let found = 0, added = 0;
 for (const r of rows.filter((r) => /^\d+$/.test(r[0]))) {
-  const [no, module, name, how, expected, actual, st, tester, date, remarks] =
-    Array.from({ length: 10 }, (_, i) => mask((r[i] || "").trim()));
-  tests.push({ no: +no, module, name, how, expected });
+  // the page puts an apostrophe before text starting with = + - @ so Excel does not run it
+  const [, module, name, how, expected, actual, st, tester, date, remarks] =
+    Array.from({ length: 10 }, (_, i) => mask((r[i] || "").trim().replace(/^'(?=[=+\-@])/, "")));
+  if (!module || !name) continue;
+  let test = data.tests.find((t) => same(t, { module, name }));
+  if (!test) { test = { no: Math.max(0, ...data.tests.map((t) => t.no)) + 1, module, name, how, expected }; data.tests.push(test); added++; }
+  const no = test.no; found++;
   const status = /^not\s*working$/i.test(st) ? "Not Working" : /^working$/i.test(st) ? "Working" : "Not Tested";
   const d = date.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   results[no] = { status, actual, tester, remarks, date: d ? `${d[1].padStart(2, "0")}-${d[2].padStart(2, "0")}-${d[3]}` : date };
 }
-if (!tests.length) { console.error("No test rows found"); process.exit(1); }
-data.tests = tests;
+if (!found) { console.error("No test rows found"); process.exit(1); }
 data.devices[device] = { camera1: field("Camera 1 Firmware"), camera2: field("Camera 2 Firmware"),
   result: field("Final Result (OK / Not OK)"), updated: new Date().toLocaleDateString("en-GB").replace(/\//g, "-"), results };
 fs.writeFileSync(file, JSON.stringify(data, null, 1) + "\n");
-console.log("results.json:", device, tests.length, "tests");
+console.log("results.json:", device, found, "tests read,", added, "new test case(s) added");

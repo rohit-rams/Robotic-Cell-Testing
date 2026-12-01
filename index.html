@@ -41,7 +41,9 @@ td.st{white-space:nowrap}small{color:var(--ink2);display:block}
 .grow{flex:1;min-width:220px}.primary{background:#ff6a00;border-color:#ff6a00;color:#111;font-weight:600}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 td select,td input,td textarea{width:100%;min-width:130px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}td textarea{min-width:220px;margin-bottom:4px;resize:vertical}
 tr.changed{box-shadow:inset 3px 0 0 #ff6a00}#msg{margin-top:8px;min-height:1.4em}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(320px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog input{width:100%;font-size:16px}#lockError{color:var(--bad);min-height:1.5em;margin:6px 0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(320px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog input{width:100%;font-size:16px}#lockError,#ntError{color:var(--bad);min-height:1.5em;margin:6px 0}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.head h2{margin:0}dialog#newTest{width:min(480px,94vw)}#newTest label{margin-bottom:10px}#newTest textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;resize:vertical}
+td .remove{margin-top:6px;padding:3px 8px;font-size:13px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:5px;font-size:13px;display:none;z-index:9}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.mod{grid-template-columns:1fr 60px}.mod .bar{grid-column:1/-1;grid-row:2}}
 </style>
@@ -126,7 +128,13 @@ l0 120 -90 0 c-89 0 -90 0 -90 -25 0 -24 3 -25 60 -25 l61 0 -3 -57 c-3 -55
 <section class="card"><h2>Overall progress</h2><div class="bar" id="overall"></div><div class="legend" id="legend"></div></section>
 <section class="card"><h2>Needs attention</h2><ul id="attention"></ul></section>
 <section class="card"><h2>By module</h2><div id="modules"></div><small>Counts show Working out of total. Click a module to filter the table.</small></section>
-<section class="card"><h2>Test cases</h2>
+<section class="card"><div class="head"><h2>Test cases</h2><button id="addTest" class="primary edit" type="button" hidden>+ Add test case</button></div>
+<dialog id="newTest" aria-labelledby="newTitle"><form id="newForm"><h2 id="newTitle">Add test case</h2>
+<label>Module (choose one or type a new one)<input id="ntModule" list="ntModules" maxlength="60" required></label><datalist id="ntModules"></datalist>
+<label>Test case<input id="ntName" maxlength="100" required></label>
+<label>How to test<textarea id="ntHow" maxlength="300" rows="3" required></textarea></label>
+<label>Expected result<textarea id="ntExpected" maxlength="300" rows="3" required></textarea></label>
+<div id="ntError" role="alert"></div><div class="row"><button class="primary" type="submit">Add</button><button id="ntCancel" type="button">Cancel</button></div></form></dialog>
 <div class="filters"><select id="fm" aria-label="Module"></select><select id="fs" aria-label="Status"></select><select id="ft" aria-label="Tested by"></select><input id="fq" type="search" placeholder="Search test cases" aria-label="Search"></div>
 <div class="sub" id="shown"></div>
 <div class="scroll"><table><thead><tr><th>No</th><th>Test case</th><th>Status</th><th>Tested by</th><th>Date</th><th>Result and remarks</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -147,20 +155,34 @@ const session={get:(k)=>{try{return sessionStorage.getItem(k)}catch{return null}
 const BLANK={status:"Not Tested",actual:"",tester:"",date:"",remarks:""},INFO=["camera1","camera2","result"];
 
 // published = results.json; draft = this browser's unsaved changes: {device:{results:{no:{...}},info:{...},isNew}}
-let published,draft={},device="",mode="view",T=[];
+let published,draft={},added=[],device="",mode="view",T=[];
+try{const a=JSON.parse(store.get("rc-tests"));if(Array.isArray(a))added=a}catch{}
+const allTests=()=>[...published.tests,...added];
+const same=(a,b)=>a.module.trim().toLowerCase()===b.module.trim().toLowerCase()&&a.name.trim().toLowerCase()===b.name.trim().toLowerCase();
+// after results are published, an added test may now be official, or its number may be taken: renumber
+function reconcile(){
+  const used=new Set(published.tests.map(t=>t.no)),moves=new Map(),left=[];let next=Math.max(0,...allTests().map(t=>t.no));
+  for(const t of added){const official=published.tests.find(p=>same(p,t));let no=official?official.no:t.no;
+    if(!official){if(used.has(no))no=++next;used.add(no);left.push({...t,no})}
+    if(no!==t.no)moves.set(t.no,no)}
+  if(!moves.size&&left.length===added.length)return;
+  for(const d of Object.values(draft))d.results=Object.fromEntries(Object.entries(d.results||{}).map(([k,v])=>[moves.get(+k)||k,v]));
+  added=left;keep();
+}
 try{draft=JSON.parse(store.get("rc-draft"))||{}}catch{}
-function keep(){if(!store.set("rc-draft",JSON.stringify(draft)))message("This browser cannot keep drafts. Use Download CSV before closing.")}
+function keep(){if(!store.set("rc-draft",JSON.stringify(draft))||!store.set("rc-tests",JSON.stringify(added)))message("This browser cannot keep drafts. Use Download CSV before closing.")}
 const message=(t)=>$("msg").textContent=t;
 const devices=()=>[...new Set([...Object.keys(published.devices),...Object.keys(draft)])];
-const pending=()=>Object.values(draft).reduce((n,d)=>n+Object.keys(d.results||{}).length+Object.keys(d.info||{}).length+(d.isNew?1:0),0);
+const pending=()=>added.length+Object.values(draft).reduce((n,d)=>n+Object.keys(d.results||{}).length+Object.keys(d.info||{}).length+(d.isNew?1:0),0);
 
 // one device's data with this browser's changes on top
 function current(){
   const base=own(published.devices,device)?published.devices[device]:{results:{}},d=(own(draft,device)&&draft[device])||{};
   const info={};for(const k of INFO)info[k]=(d.info&&own(d.info,k)?d.info[k]:base[k])||"";
   info.updated=base.updated||"";
-  const tests=published.tests.map(t=>{const changed=!!(d.results&&d.results[t.no]);
-    return {...t,...BLANK,...(base.results[t.no]||{}),...(changed?d.results[t.no]:{}),changed}});
+  const tests=allTests().map(t=>{const changed=!!(d.results&&d.results[t.no]);
+    const isAdded=added.some(a=>a.no===t.no);
+    return {...t,isAdded,...BLANK,...(base.results[t.no]||{}),...(changed?d.results[t.no]:{}),changed:changed||isAdded}});
   return {info,tests};
 }
 const entry=()=>{if(!own(draft,device))draft[device]={results:{},info:{}};const d=draft[device];d.results=d.results||{};d.info=d.info||{};return d};
@@ -215,6 +237,7 @@ function renderRows(){
     if(edit){const sel=el("select");sel.setAttribute("aria-label","Status of test "+t.no);for(const x of S)sel.append(el("option",x));sel.value=t.status;sel.onchange=()=>setResult(t.no,"status",sel.value);st.append(sel);
       res.append(input("textarea",t.actual,"Actual result",500,v=>{setResult(t.no,"actual",v);r.className="changed"}),input("input",t.remarks,"Remarks",500,v=>{setResult(t.no,"remarks",v);r.className="changed"}))}
     else{st.append(badge(t.status));res.textContent=t.actual;if(t.remarks)res.append(el("small",t.remarks))}
+    if(edit&&t.isAdded){const x=el("button","Remove this test case","remove");x.type="button";x.onclick=()=>removeTest(t.no,t.name);n.append(x)}
     r.append(el("td",t.no),n,st,el("td",t.tester),el("td",t.date),res);return r}));
   $("shown").textContent="Showing "+list.length+" of "+T.length;
 }
@@ -223,10 +246,27 @@ function fill(id,all,list,value){$(id).replaceChildren(...[["",all],...list.map(
 
 function render(){
   $("device").replaceChildren(...devices().map(d=>el("option",d)));$("device").value=device;
-  const c=current();T=c.tests;for(const k of INFO)$(k).value=c.info[k];
+  const c=current();T=c.tests;
+  const modules=[...new Set(T.map(t=>t.module))];fill("fm","All modules",modules,$("fm").value);$("ntModules").replaceChildren(...modules.map(m=>el("option",m)));for(const k of INFO)$(k).value=c.info[k];
   document.querySelectorAll(".edit").forEach(e=>e.hidden=mode!=="test");
   $("viewBtn").setAttribute("aria-pressed",mode==="view");$("testBtn").setAttribute("aria-pressed",mode==="test");
   renderSummary();renderRows();
+}
+
+function addTest(){
+  const v=(i)=>$(i).value.trim().replace(/\s+/g," "),t={module:v("ntModule"),name:v("ntName"),how:v("ntHow"),expected:v("ntExpected")};
+  if(!t.module||!t.name||!t.how||!t.expected)return $("ntError").textContent="Fill in all four fields.";
+  const old=allTests().find(x=>same(x,t));if(old)return $("ntError").textContent="This test case already exists: number "+old.no+".";
+  t.module=(allTests().find(x=>x.module.toLowerCase()===t.module.toLowerCase())||t).module;
+  t.no=Math.max(0,...allTests().map(x=>x.no))+1;added.push(t);keep();$("newTest").close();
+  for(const i of ["fm","fs","ft","fq"])$(i).value="";render();
+  message("Test case "+t.no+" added. It is at the end of the table.");
+  $("rows").lastElementChild.scrollIntoView({block:"center"});
+}
+function removeTest(no,name){
+  if(!confirm("Remove test case "+no+": "+name+"?"))return;
+  added=added.filter(t=>t.no!==no);for(const d of Object.values(draft))if(d.results)delete d.results[no];
+  keep();$("fm").value="";render();message("Test case removed.");
 }
 
 function downloadCsv(){
@@ -257,8 +297,10 @@ function wire(){
     message(found?"That device already exists. It is now selected.":"Device "+name+" added. All tests are Not Tested. Start testing.")};
   $("tester").value=store.get("rc-tester")||"";$("tester").oninput=()=>store.set("rc-tester",$("tester").value);
   for(const k of INFO)$(k).oninput=()=>{entry().info[k]=$(k).value.trim();keep();renderSummary()};
-  $("discard").onclick=()=>{if(!confirm("Remove all changes made in this browser?"))return;draft={};store.del("rc-draft");if(!own(published.devices,device))device=Object.keys(published.devices)[0];render();message("Changes discarded.")};
+  $("discard").onclick=()=>{if(!confirm("Remove all changes made in this browser?"))return;draft={};added=[];store.del("rc-draft");store.del("rc-tests");if(!own(published.devices,device))device=Object.keys(published.devices)[0];render();message("Changes discarded.")};
   $("csv").onclick=downloadCsv;
+  $("addTest").onclick=()=>{$("newForm").reset();$("ntError").textContent="";$("ntModule").value=$("fm").value;$("newTest").showModal();($("fm").value?$("ntName"):$("ntModule")).focus()};
+  $("ntCancel").onclick=()=>$("newTest").close();$("newForm").onsubmit=(e)=>{e.preventDefault();addTest()};
   for(const i of ["fs","ft","fq"])$(i).oninput=renderRows;$("fm").oninput=()=>{renderSummary();renderRows()};
   $("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
 }
@@ -266,8 +308,9 @@ function wire(){
 (async()=>{
   try{const r=await fetch(FILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;published=await r.json()}
   catch{$("meta").textContent="Could not load the results. Refresh the page.";return}
+  reconcile();
   const saved=store.get("rc-device");device=devices().includes(saved)?saved:devices()[0];
-  fill("fm","All modules",[...new Set(published.tests.map(t=>t.module))]);fill("fs","All statuses",S);
+  fill("fs","All statuses",S);
   for(const s of S){const x=el("span");x.append(badge(s));$("legend").append(x)}
   wire();render();
 })();

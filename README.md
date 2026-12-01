@@ -10,7 +10,8 @@ Open the page and choose a **Device Name**. View mode is read-only.
 2. Choose the **Device Name**. For a new device, type its name (for example `Demo02`) and press **Add device**.
 3. Enter your **Tester name**.
 4. For each test set the **Status**, then add the actual result and remarks. Your name and today's date are filled in.
-5. Press **Download CSV** and send the file to the repository owner.
+5. To add a missing check, press **+ Add test case**. It is listed for every device.
+6. Press **Download CSV** and send the file to the repository owner.
 
 Changes are kept only in the tester's own browser until they are published.
 

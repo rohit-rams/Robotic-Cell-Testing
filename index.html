@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <title>Robotic Cell Testing Dashboard</title>
 <style>
@@ -41,6 +41,7 @@ td.st{white-space:nowrap}small{color:var(--ink2);display:block}
 .grow{flex:1;min-width:220px}.primary{background:#ff6a00;border-color:#ff6a00;color:#111;font-weight:600}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 td select,td input,td textarea{width:100%;min-width:130px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}td textarea{min-width:220px;margin-bottom:4px;resize:vertical}
 tr.changed{box-shadow:inset 3px 0 0 #ff6a00}#msg{margin-top:8px;min-height:1.4em}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(320px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog input{width:100%;font-size:16px}#lockError{color:var(--bad);min-height:1.5em;margin:6px 0}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:5px;font-size:13px;display:none;z-index:9}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.mod{grid-template-columns:1fr 60px}.mod .bar{grid-column:1/-1;grid-row:2}}
 </style>
@@ -119,12 +120,8 @@ l0 120 -90 0 c-89 0 -90 0 -90 -25 0 -24 3 -25 60 -25 l61 0 -3 -57 c-3 -55
 <label class="edit" hidden>Camera 1 firmware<input id="camera1" maxlength="40"></label>
 <label class="edit" hidden>Camera 2 firmware<input id="camera2" maxlength="40"></label>
 <label class="edit" hidden>Final result<select id="result"><option value="">Not signed off</option><option>OK</option><option>Not OK</option></select></label>
-<span class="grow"></span><button id="csv" type="button">Download CSV</button></div></section>
-<section class="card edit" hidden><h2>Save your results</h2>
-<div class="sub">Changes are kept in this browser as you type. <b>Save online</b> publishes them for everyone and needs a GitHub token. This page is public: do not enter passwords or network addresses.</div>
-<div class="row" style="margin-top:10px"><label class="grow">GitHub token (kept only until this tab is closed)<input id="token" type="password" autocomplete="off" spellcheck="false"></label>
-<button id="save" class="primary" type="button">Save online</button><button id="discard" type="button">Discard my changes</button></div>
-<div id="msg" role="status"></div></section>
+<span class="grow"></span><button id="discard" class="edit" type="button" hidden>Discard my changes</button><button id="csv" type="button">Download CSV</button></div><div id="msg" role="status"></div></section>
+<dialog id="lock" aria-labelledby="lockTitle"><form id="lockForm"><h2 id="lockTitle">Tester password</h2><input id="pass" type="password" autocomplete="off" aria-label="Tester password"><div id="lockError" role="alert"></div><div class="row"><button class="primary" type="submit">Open Tester</button><button id="lockCancel" type="button">Cancel</button></div></form></dialog>
 <div class="tiles" id="tiles"></div>
 <section class="card"><h2>Overall progress</h2><div class="bar" id="overall"></div><div class="legend" id="legend"></div></section>
 <section class="card"><h2>Needs attention</h2><ul id="attention"></ul></section>
@@ -138,7 +135,7 @@ l0 120 -90 0 c-89 0 -90 0 -90 -25 0 -24 3 -25 60 -25 l61 0 -3 -57 c-3 -55
 <div id="tip"></div>
 <script>
 "use strict";
-const REPO="rohit-rams/Robotic-Cell-Testing",BRANCH="gh-pages",FILE="results.json";
+const FILE="results.json",PASS_SHA256="75c1354b3457f0e5d64dd66f4a00614abfaef73fa8b540784b2b231d1ea978cd";
 const S=["Working","Not Working","Not Tested"],ICON={"Working":"✓","Not Working":"✕","Not Tested":"–"};
 const $=(i)=>document.getElementById(i),key=(s)=>s.replace(/ /g,""),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -186,15 +183,15 @@ function bar(box,list,label){for(const s of S){const n=count(list,s);if(!n)conti
 function renderSummary(){
   const {info,tests}=current();T.forEach((t,i)=>Object.assign(t,tests[i]));
   const n=pending();
-  $("meta").textContent=["Device: "+device,"Camera firmware: "+([...new Set([info.camera1,info.camera2].filter(Boolean))].join(", ")||"not recorded"),"Final result: "+(info.result||"not signed off"),info.updated?"Saved "+info.updated:"Not saved online yet"].join("  |  ");
-  $("save").disabled=!n;$("discard").disabled=!n;$("save").textContent=n?"Save online ("+n+")":"Save online";
+  $("meta").textContent=["Device: "+device,"Camera firmware: "+([...new Set([info.camera1,info.camera2].filter(Boolean))].join(", ")||"not recorded"),"Final result: "+(info.result||"not signed off"),n?"Has changes only in this browser":info.updated?"Updated "+info.updated:"Not published yet"].join("  |  ");
+  $("discard").disabled=!n;
   for(const i of ["tiles","overall","attention","modules"])$(i).replaceChildren();
   for(const s of [null,...S]){const c=el("div",null,"card"),h=el("div",null,"sub"),v=s?count(T,s):T.length;
     if(s)h.append(badge(s));else h.textContent="Total tests";
     c.append(h,el("b",v),el("span",s?pct(v,T.length)+" of all":"test cases","sub"));$("tiles").append(c)}
   bar($("overall"),T,"");
   const a=[];
-  if(n)a.push("This browser has "+n+" change(s) not saved online yet");
+  if(n)a.push(n+" change(s) are only in this browser. Use Download CSV to share them");
   for(const t of T.filter(t=>t.status==="Not Working"))a.push("Test "+t.no+" is Not Working: "+t.name+(t.remarks?" ("+t.remarks+")":""));
   const noName=T.filter(t=>t.status!=="Not Tested"&&(!t.tester||!t.date));
   if(noName.length)a.push("Result entered without tester name or date: tests "+noName.map(t=>t.no).join(", "));
@@ -232,40 +229,6 @@ function render(){
   renderSummary();renderRows();
 }
 
-// ---------------------------------------------------------------- save online (GitHub contents API)
-const b64=(s)=>{let o="";for(const b of new TextEncoder().encode(s))o+=String.fromCharCode(b);return btoa(o)};
-const unb64=(s)=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
-function merge(latest,changes){
-  for(const [name,d] of Object.entries(changes)){
-    if(!own(latest.devices,name))latest.devices[name]={camera1:"",camera2:"",result:"",results:{}};
-    const dev=latest.devices[name];Object.assign(dev,d.info||{});Object.assign(dev.results,d.results||{});dev.updated=today();
-  }
-  return latest;
-}
-async function save(){
-  const token=$("token").value.trim();if(!token){message("Enter a GitHub token to save online.");$("token").focus();return}
-  session.set("rc-token",token);$("save").disabled=true;message("Saving...");
-  const url="https://api.github.com/repos/"+REPO+"/contents/"+FILE,headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
-  const sent=JSON.stringify(draft),changes=JSON.parse(sent);
-  try{
-    for(let attempt=1;;attempt++){
-      const got=await fetch(url+"?ref="+BRANCH,{headers,cache:"no-store"});if(!got.ok)throw got.status;
-      const file=await got.json(),data=merge(JSON.parse(unb64(file.content)),changes);
-      const put=await fetch(url,{method:"PUT",headers,body:JSON.stringify({branch:BRANCH,sha:file.sha,message:"Test results: "+Object.keys(changes).join(", ")+($("tester").value.trim()?" by "+$("tester").value.trim():""),content:b64(JSON.stringify(data,null,1)+"\n")})});
-      if(put.ok){published=data;break}
-      if(put.status!==409||attempt>=3)throw put.status;
-    }
-    // drop only what was sent; anything typed while saving stays as a draft
-    for(const [name,d] of Object.entries(changes)){const now=draft[name];if(!now)continue;delete now.isNew;
-      for(const part of ["results","info"])for(const k in d[part]||{})if(now[part]&&JSON.stringify(now[part][k])===JSON.stringify(d[part][k]))delete now[part][k];
-      if(!Object.keys(now.results||{}).length&&!Object.keys(now.info||{}).length)delete draft[name]}
-    keep();render();message("Saved online. Other people see it after about 1 to 2 minutes (refresh the page).");
-  }catch(e){
-    const why={401:"The token is wrong or expired.",403:"This token is not allowed to write to the repository.",404:"The token cannot reach the repository. Give it access with Contents: Read and write.",409:"Someone else is saving. Try again."};
-    renderSummary();message("Not saved. "+(why[e]||(typeof e==="number"?"GitHub error "+e+".":"Check the internet connection."))+" Your changes are still in this browser.");
-  }
-}
-
 function downloadCsv(){
   const c=current(),q=(v)=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const rows=[["RAMS Robotic Cell - Manual Testing Sheet"],["Device Name",device],["Camera 1 Firmware",c.info.camera1],["Camera 2 Firmware",c.info.camera2],[],
@@ -278,7 +241,13 @@ function downloadCsv(){
 
 function wire(){
   $("viewBtn").onclick=()=>{mode="view";render()};
-  $("testBtn").onclick=()=>{mode="test";render();if(!$("tester").value)$("tester").focus()};
+  const openTester=()=>{mode="test";render();if(!$("tester").value)$("tester").focus()};
+  $("testBtn").onclick=()=>{if(mode==="test")return;if(session.get("rc-unlocked"))return openTester();$("pass").value="";$("lockError").textContent="";$("lock").showModal();$("pass").focus()};
+  $("lockCancel").onclick=()=>$("lock").close();
+  $("lockForm").onsubmit=async(e)=>{e.preventDefault();
+    const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode($("pass").value)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    if(hash!==PASS_SHA256){$("lockError").textContent="Wrong password.";$("pass").select();return}
+    session.set("rc-unlocked","1");$("pass").value="";$("lock").close();openTester()};
   $("device").onchange=()=>{device=$("device").value;store.set("rc-device",device);message("");render()};
   $("addDevice").onclick=()=>{const name=$("newName").value.trim().replace(/\s+/g," ");
     if(!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$/.test(name))return message("Device name: letters, numbers, space, - or _ (start with a letter or number).");
@@ -288,8 +257,7 @@ function wire(){
     message(found?"That device already exists. It is now selected.":"Device "+name+" added. All tests are Not Tested. Start testing.")};
   $("tester").value=store.get("rc-tester")||"";$("tester").oninput=()=>store.set("rc-tester",$("tester").value);
   for(const k of INFO)$(k).oninput=()=>{entry().info[k]=$(k).value.trim();keep();renderSummary()};
-  $("token").value=session.get("rc-token")||"";$("save").onclick=save;
-  $("discard").onclick=()=>{if(!confirm("Remove all changes in this browser that are not saved online?"))return;draft={};store.del("rc-draft");if(!own(published.devices,device))device=Object.keys(published.devices)[0];render();message("Changes discarded.")};
+  $("discard").onclick=()=>{if(!confirm("Remove all changes made in this browser?"))return;draft={};store.del("rc-draft");if(!own(published.devices,device))device=Object.keys(published.devices)[0];render();message("Changes discarded.")};
   $("csv").onclick=downloadCsv;
   for(const i of ["fs","ft","fq"])$(i).oninput=renderRows;$("fm").oninput=()=>{renderSummary();renderRows()};
   $("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};

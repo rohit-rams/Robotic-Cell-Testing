@@ -34,6 +34,6 @@ const data = { camera1: field("Camera 1 Firmware"), camera2: field("Camera 2 Fir
 
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
-fs.writeFileSync(path.join(__dirname, "index.html"), tpl.replace("__DATA__", () => json));
+fs.writeFileSync(path.join(__dirname, "index.html"), tpl.replace("__LOGO__", () => fs.readFileSync(path.join(__dirname, "logo.svg"), "utf8")).replace("__DATA__", () => json));
 const count = {}; for (const t of tests) count[t.status] = (count[t.status] || 0) + 1;
 console.log("index.html built:", tests.length, "tests", count);

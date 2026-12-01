@@ -12,7 +12,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#111110;color:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.brand{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.brand svg{height:48px;width:auto;display:block}
+header .sub{color:#c3c2b7}header button{background:transparent;color:#fff;border-color:#52514e}
 h1{margin:0;font-size:22px}h2{font-size:15px;margin:0 0 12px}
 .sub{color:var(--ink2)}
 button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
@@ -39,7 +41,7 @@ td.st{white-space:nowrap}small{color:var(--ink2);display:block}
 </head>
 <body>
 <main>
-<header><div><h1>Robotic Cell Testing Dashboard</h1><div class="sub" id="meta"></div></div><button id="theme" type="button">Light / Dark</button></header>
+<header><div class="brand">__LOGO__<div><h1>Robotic Cell Testing Dashboard</h1><div class="sub" id="meta"></div></div></div><button id="theme" type="button">Light / Dark</button></header>
 <div class="tiles" id="tiles"></div>
 <section class="card"><h2>Overall progress</h2><div class="bar" id="overall"></div><div class="legend" id="legend"></div></section>
 <section class="card"><h2>Needs attention</h2><ul id="attention"></ul></section>

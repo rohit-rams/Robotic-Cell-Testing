@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Robotic Cell Testing Dashboard</title>
+<style>
+:root{--page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--line:#e1e0d9;--good:#0ca30c;--bad:#d03b3b;--none:#c3c2b7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0d0d0d;--card:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--line:#2c2c2a;--none:#52514e}}
+:root[data-theme=dark]{--page:#0d0d0d;--card:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--line:#2c2c2a;--none:#52514e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{margin:0;font-size:22px}h2{font-size:15px;margin:0 0 12px}
+.sub{color:var(--ink2)}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px}
+.tiles .card b{display:block;font-size:34px;line-height:1.2;margin-top:4px}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:700 12px/18px system-ui;margin-right:6px;color:#fff;vertical-align:-3px}
+.dot.Working{background:var(--good)}.dot.NotWorking{background:var(--bad)}.dot.NotTested{background:var(--none);color:var(--ink)}
+.bar{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
+.bar i{display:block;min-width:3px}.bar i.Working{background:var(--good)}.bar i.NotWorking{background:var(--bad)}.bar i.NotTested{background:var(--none)}
+.mod{display:grid;grid-template-columns:230px 1fr 70px;gap:12px;align-items:center;padding:7px 6px;background:none;border:0;width:100%;text-align:left}
+.mod:hover,.mod[aria-pressed=true]{background:var(--page)}
+.mod>span:last-child{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;color:var(--ink2)}
+ul{margin:0;padding-left:18px}li{margin:4px 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.filters input{flex:1;min-width:160px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+td.st{white-space:nowrap}small{color:var(--ink2);display:block}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:5px;font-size:13px;display:none;z-index:9}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.mod{grid-template-columns:1fr 60px}.mod .bar{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Robotic Cell Testing Dashboard</h1><div class="sub" id="meta"></div></div><button id="theme" type="button">Light / Dark</button></header>
+<div class="tiles" id="tiles"></div>
+<section class="card"><h2>Overall progress</h2><div class="bar" id="overall"></div><div class="legend" id="legend"></div></section>
+<section class="card"><h2>Needs attention</h2><ul id="attention"></ul></section>
+<section class="card"><h2>By module</h2><div id="modules"></div><small>Counts show Working out of total. Click a module to filter the table.</small></section>
+<section class="card"><h2>Test cases</h2>
+<div class="filters"><select id="fm" aria-label="Module"></select><select id="fs" aria-label="Status"></select><select id="ft" aria-label="Tested by"></select><input id="fq" type="search" placeholder="Search test cases" aria-label="Search"></div>
+<div class="sub" id="shown"></div>
+<div class="scroll"><table><thead><tr><th>No</th><th>Test case</th><th>Status</th><th>Tested by</th><th>Date</th><th>Result and remarks</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const D=__DATA__,T=D.tests,S=["Working","Not Working","Not Tested"],ICON={"Working":"✓","Not Working":"✕","Not Tested":"–"};
+const $=(i)=>document.getElementById(i),key=(s)=>s.replace(/ /g,"");
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const badge=(s)=>{const f=document.createDocumentFragment();f.append(el("span",ICON[s],"dot "+key(s)),s);return f};
+const count=(list,s)=>list.filter(t=>t.status===s).length,pct=(n,d)=>Math.round(n*100/d)+"%";
+function bar(box,list,label){for(const s of S){const n=count(list,s);if(!n)continue;const i=el("i",null,key(s));i.style.flex=n+" 1 0";
+  const text=label+s+": "+n+" of "+list.length+" ("+pct(n,list.length)+")";i.setAttribute("aria-label",text);
+  i.onmousemove=(e)=>{const t=$("tip");t.textContent=text;t.style.display="block";t.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-t.offsetWidth-8))+"px";t.style.top=e.clientY+14+"px"};
+  i.onmouseleave=()=>$("tip").style.display="none";box.append(i)}}
+$("meta").textContent=["Camera firmware: "+([...new Set([D.camera1,D.camera2].filter(Boolean))].join(", ")||"not recorded"),"Final result: "+(D.result||"not signed off"),"Updated "+D.built].join("  |  ");
+for(const s of [null,...S]){const c=el("div",null,"card"),h=el("div",null,"sub"),n=s?count(T,s):T.length;
+  if(s)h.append(badge(s));else h.textContent="Total tests";
+  c.append(h,el("b",n),el("span",s?pct(n,T.length)+" of all":"test cases","sub"));$("tiles").append(c)}
+bar($("overall"),T,"");for(const s of S){const x=el("span");x.append(badge(s));$("legend").append(x)}
+const modules=[...new Set(T.map(t=>t.module))];
+const attention=[];
+for(const t of T.filter(t=>t.status==="Not Working"))attention.push("Test "+t.no+" is Not Working: "+t.name+(t.remarks?" ("+t.remarks+")":""));
+const noName=T.filter(t=>t.status!=="Not Tested"&&(!t.tester||!t.date));
+if(noName.length)attention.push("Result entered without tester name or date: tests "+noName.map(t=>t.no).join(", "));
+for(const t of T.filter(t=>t.status!=="Not Working"&&t.remarks))attention.push("Test "+t.no+" note: "+t.remarks);
+const left=count(T,"Not Tested");if(left)attention.push(left+" tests are still not tested");
+for(const a of attention.length?attention:["Nothing open"])$("attention").append(el("li",a));
+for(const m of modules){const list=T.filter(t=>t.module===m),b=el("button",null,"mod"),g=el("span",null,"bar");b.type="button";b.dataset.m=m;bar(g,list,m+" - ");
+  b.append(el("span",m),g,el("span",count(list,"Working")+" / "+list.length));b.onclick=()=>{$("fm").value=$("fm").value===m?"":m;draw()};$("modules").append(b)}
+const options=(id,all,list)=>{for(const [v,l] of [["",all],...list.map(x=>[x,x])]){const o=el("option",l);o.value=v;$(id).append(o)}};
+options("fm","All modules",modules);options("fs","All statuses",S);options("ft","All testers",[...new Set(T.map(t=>t.tester).filter(Boolean))]);
+function draw(){const m=$("fm").value,s=$("fs").value,w=$("ft").value,q=$("fq").value.toLowerCase();
+  const list=T.filter(t=>(!m||t.module===m)&&(!s||t.status===s)&&(!w||t.tester===w)&&(!q||Object.values(t).join(" ").toLowerCase().includes(q)));
+  $("rows").replaceChildren(...list.map(t=>{const r=el("tr"),n=el("td",t.name);n.append(el("small",t.module+" - "+t.expected));
+    const st=el("td",null,"st");st.append(badge(t.status));const res=el("td",t.actual);if(t.remarks)res.append(el("small",t.remarks));
+    r.append(el("td",t.no),n,st,el("td",t.tester),el("td",t.date),res);return r}));
+  $("shown").textContent="Showing "+list.length+" of "+T.length;
+  for(const b of document.querySelectorAll(".mod"))b.setAttribute("aria-pressed",b.dataset.m===m)}
+for(const i of ["fm","fs","ft","fq"])$(i).oninput=draw;draw();
+$("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+</script>
+</body>
+</html>

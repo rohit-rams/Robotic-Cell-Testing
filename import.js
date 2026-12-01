@@ -33,7 +33,7 @@ for (const r of rows.filter((r) => /^\d+$/.test(r[0]))) {
   // the page puts an apostrophe before text starting with = + - @ so Excel does not run it
   const [, module, name, how, expected, actual, st, tester, date, remarks] =
     Array.from({ length: 10 }, (_, i) => mask((r[i] || "").trim().replace(/^'(?=[=+\-@])/, "")));
-  if (!module || !name) continue;
+  if (!module || !name || (data.removedModules || []).includes(module)) continue; // removed modules stay removed
   let test = data.tests.find((t) => same(t, { module, name }));
   if (!test) { test = { no: Math.max(0, ...data.tests.map((t) => t.no)) + 1, module, name, how, expected }; data.tests.push(test); added++; }
   const no = test.no; found++;

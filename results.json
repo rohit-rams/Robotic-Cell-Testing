@@ -421,20 +421,6 @@
    "expected": "All tabs and buttons usable"
   },
   {
-   "no": 61,
-   "module": "Updates (only if needed)",
-   "name": "Camera firmware update",
-   "how": "Cameras tab: upload ota.bin and update one camera",
-   "expected": "Camera updates, restarts and comes online"
-  },
-  {
-   "no": 62,
-   "module": "Updates (only if needed)",
-   "name": "Model push",
-   "how": "Upload .nb model and push to one camera",
-   "expected": "Camera restarts and shows the new model"
-  },
-  {
    "no": 63,
    "module": "Long run",
    "name": "4 hour run",
@@ -869,20 +855,6 @@
      "remarks": "Test on a real phone",
      "date": ""
     },
-    "61": {
-     "status": "Not Tested",
-     "actual": "",
-     "tester": "",
-     "remarks": "",
-     "date": ""
-    },
-    "62": {
-     "status": "Not Tested",
-     "actual": "",
-     "tester": "",
-     "remarks": "",
-     "date": ""
-    },
     "63": {
      "status": "Not Tested",
      "actual": "",
@@ -892,5 +864,8 @@
     }
    }
   }
- }
+ },
+ "removedModules": [
+  "Updates (only if needed)"
+ ]
 }

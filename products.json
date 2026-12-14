@@ -1,0 +1,545 @@
+{
+ "items": {
+  "Omni Box": {
+   "fields": [
+    {
+     "key": "serial",
+     "label": "Serial number"
+    },
+    {
+     "key": "software",
+     "label": "Software version"
+    }
+   ],
+   "tests": [
+    {
+     "no": 1,
+     "module": "Box and body",
+     "name": "Box and contents",
+     "how": "Open the box. Check every item against the packing list",
+     "expected": "Nothing missing; box not damaged"
+    },
+    {
+     "no": 2,
+     "module": "Box and body",
+     "name": "Case not broken",
+     "how": "Look at every side of the case",
+     "expected": "No cracks, dents or loose parts"
+    },
+    {
+     "no": 3,
+     "module": "Box and body",
+     "name": "Label and serial number",
+     "how": "Read the label",
+     "expected": "Serial number is readable and matches the box"
+    },
+    {
+     "no": 4,
+     "module": "Power",
+     "name": "Power on",
+     "how": "Connect 12 V to the power port and switch on",
+     "expected": "Box starts and is ready within 2 minutes"
+    },
+    {
+     "no": 5,
+     "module": "Power",
+     "name": "Power is clean",
+     "how": "Open the Stats page",
+     "expected": "No under-voltage or throttling shown"
+    },
+    {
+     "no": 6,
+     "module": "LED and fan",
+     "name": "Status light",
+     "how": "Look at the status light on the front after start",
+     "expected": "Status light is on"
+    },
+    {
+     "no": 7,
+     "module": "LED and fan",
+     "name": "Fan running",
+     "how": "Listen at the case and feel for air at the vents",
+     "expected": "Fan runs"
+    },
+    {
+     "no": 8,
+     "module": "Ports and slots",
+     "name": "HDMI port",
+     "how": "Connect a screen to the front HDMI port",
+     "expected": "Picture appears on the screen"
+    },
+    {
+     "no": 9,
+     "module": "Ports and slots",
+     "name": "USB port",
+     "how": "Plug a USB device (touch cable or USB stick) into the rear USB port",
+     "expected": "Device works"
+    },
+    {
+     "no": 10,
+     "module": "Ports and slots",
+     "name": "Memory card",
+     "how": "Open the Stats page and check the disk",
+     "expected": "Disk size is correct and no disk errors are shown"
+    },
+    {
+     "no": 11,
+     "module": "Ports and slots",
+     "name": "Relay R1 (brake)",
+     "how": "Switch R1 on from the settings page (relay test) and check the contacts with a meter or test lamp",
+     "expected": "R1 clicks and its contacts switch"
+    },
+    {
+     "no": 12,
+     "module": "Ports and slots",
+     "name": "Relay R2 (key)",
+     "how": "Switch R2 on from the settings page (relay test) and check the contacts with a meter or test lamp",
+     "expected": "R2 clicks and its contacts switch"
+    },
+    {
+     "no": 13,
+     "module": "Ports and slots",
+     "name": "Speaker pins",
+     "how": "Connect a speaker to the speaker pins and play the test sound",
+     "expected": "Sound is clear"
+    },
+    {
+     "no": 14,
+     "module": "Network",
+     "name": "Wi-Fi hotspot",
+     "how": "Search Wi-Fi on a phone",
+     "expected": "The box's hotspot is visible and the phone connects"
+    },
+    {
+     "no": 15,
+     "module": "Network",
+     "name": "Settings page",
+     "how": "Open the settings page on the phone and log in",
+     "expected": "Page opens and login works"
+    },
+    {
+     "no": 16,
+     "module": "Run test",
+     "name": "Temperature",
+     "how": "Run for 30 minutes, then open the Stats page",
+     "expected": "Below 70 C"
+    },
+    {
+     "no": 17,
+     "module": "Run test",
+     "name": "1 hour run",
+     "how": "Leave it running for 1 hour",
+     "expected": "No restart and no error"
+    }
+   ],
+   "devices": {},
+   "removedModules": []
+  },
+  "Touch Display": {
+   "fields": [
+    {
+     "key": "serial",
+     "label": "Serial number"
+    }
+   ],
+   "tests": [
+    {
+     "no": 1,
+     "module": "Box and body",
+     "name": "Box and contents",
+     "how": "Open the box. Check every item against the packing list (screen, HDMI cable, USB cable)",
+     "expected": "Nothing missing; box not damaged"
+    },
+    {
+     "no": 2,
+     "module": "Box and body",
+     "name": "Glass not broken",
+     "how": "Look at the glass and the frame",
+     "expected": "No cracks, chips or deep scratches"
+    },
+    {
+     "no": 3,
+     "module": "Box and body",
+     "name": "Label and serial number",
+     "how": "Read the label",
+     "expected": "Serial number is readable and matches the box"
+    },
+    {
+     "no": 4,
+     "module": "Power and picture",
+     "name": "Power on",
+     "how": "Connect HDMI and USB to the Omni Box and switch on",
+     "expected": "Screen lights up and shows the picture"
+    },
+    {
+     "no": 5,
+     "module": "Power and picture",
+     "name": "Dead pixels",
+     "how": "Show a full white page, then a full black page",
+     "expected": "No dead or bright dots, no lines"
+    },
+    {
+     "no": 6,
+     "module": "Power and picture",
+     "name": "Brightness",
+     "how": "Look at the screen in normal light",
+     "expected": "Even brightness, easy to read, no flicker"
+    },
+    {
+     "no": 7,
+     "module": "Touch",
+     "name": "Touch works",
+     "how": "Tap buttons on the screen",
+     "expected": "Screen reacts at the correct place"
+    },
+    {
+     "no": 8,
+     "module": "Touch",
+     "name": "Touch corners",
+     "how": "Tap near all four corners and edges",
+     "expected": "Every corner reacts at the correct place"
+    },
+    {
+     "no": 9,
+     "module": "Touch",
+     "name": "Drag",
+     "how": "Drag a point on the screen with one finger",
+     "expected": "Point follows the finger smoothly"
+    },
+    {
+     "no": 10,
+     "module": "Ports",
+     "name": "HDMI and USB ports",
+     "how": "Gently move each cable while the screen is on",
+     "expected": "Picture and touch do not drop"
+    },
+    {
+     "no": 11,
+     "module": "Run test",
+     "name": "1 hour run",
+     "how": "Leave the screen on for 1 hour",
+     "expected": "No flicker or blackout; touch still works"
+    }
+   ],
+   "devices": {},
+   "removedModules": []
+  },
+  "USB Speaker": {
+   "fields": [
+    {
+     "key": "serial",
+     "label": "Serial number"
+    }
+   ],
+   "tests": [
+    {
+     "no": 1,
+     "module": "Box and body",
+     "name": "Box and contents",
+     "how": "Open the box. Check every item against the packing list",
+     "expected": "Nothing missing; box not damaged"
+    },
+    {
+     "no": 2,
+     "module": "Box and body",
+     "name": "Speaker not broken",
+     "how": "Look at every side of the speaker",
+     "expected": "No cracks, dents or loose parts"
+    },
+    {
+     "no": 3,
+     "module": "Box and body",
+     "name": "Label and serial number",
+     "how": "Read the label",
+     "expected": "Serial number is readable and matches the box"
+    },
+    {
+     "no": 4,
+     "module": "Box and body",
+     "name": "Cable and plug",
+     "how": "Look at the cable and the USB plug",
+     "expected": "Cable not cut or pinched; plug not bent"
+    },
+    {
+     "no": 5,
+     "module": "Sound",
+     "name": "Detected",
+     "how": "Plug the speaker into the Omni Box USB port",
+     "expected": "Speaker is found and the test sound plays"
+    },
+    {
+     "no": 6,
+     "module": "Sound",
+     "name": "Clear sound",
+     "how": "Play the test sound",
+     "expected": "Sound is clear, no crackle"
+    },
+    {
+     "no": 7,
+     "module": "Sound",
+     "name": "Volume",
+     "how": "Change the volume from low to high",
+     "expected": "Volume changes; no distortion at high volume"
+    },
+    {
+     "no": 8,
+     "module": "Sound",
+     "name": "No noise when quiet",
+     "how": "Listen with nothing playing",
+     "expected": "No hum or hiss"
+    },
+    {
+     "no": 9,
+     "module": "Sound",
+     "name": "Unplug and plug again",
+     "how": "Unplug, wait 10 seconds, plug in again, play the test sound",
+     "expected": "Sound works again without restarting the Omni Box"
+    },
+    {
+     "no": 10,
+     "module": "Run test",
+     "name": "1 hour run",
+     "how": "Play the beep on and off for 1 hour",
+     "expected": "Sound stays clear; speaker is not hot"
+    }
+   ],
+   "devices": {},
+   "removedModules": []
+  },
+  "RealtekCam": {
+   "fields": [
+    {
+     "key": "serial",
+     "label": "Serial number"
+    },
+    {
+     "key": "firmware",
+     "label": "Firmware version"
+    }
+   ],
+   "tests": [
+    {
+     "no": 1,
+     "module": "Box and body",
+     "name": "Box and contents",
+     "how": "Open the box. Check every item against the packing list",
+     "expected": "Nothing missing; box not damaged"
+    },
+    {
+     "no": 2,
+     "module": "Box and body",
+     "name": "Housing not broken",
+     "how": "Look at every side of the housing",
+     "expected": "No cracks, dents or loose parts"
+    },
+    {
+     "no": 3,
+     "module": "Box and body",
+     "name": "Label and serial number",
+     "how": "Read the label",
+     "expected": "Serial number is readable and matches the box"
+    },
+    {
+     "no": 4,
+     "module": "Box and body",
+     "name": "Lens",
+     "how": "Look at the lens",
+     "expected": "No scratches, cracks or dirt"
+    },
+    {
+     "no": 5,
+     "module": "Power and LED",
+     "name": "Power on",
+     "how": "Connect 5 V (USB-C or 2-pin socket)",
+     "expected": "Camera starts"
+    },
+    {
+     "no": 6,
+     "module": "Power and LED",
+     "name": "LED",
+     "how": "Watch the LED during start and after start",
+     "expected": "LED lights during start and shows the ready colour after start"
+    },
+    {
+     "no": 7,
+     "module": "Ports and slots",
+     "name": "USB-C port and 2-pin socket",
+     "how": "Look at both and plug the cable in",
+     "expected": "Not damaged; cable fits firmly"
+    },
+    {
+     "no": 8,
+     "module": "Ports and slots",
+     "name": "SD card slot",
+     "how": "Look at the slot; insert a card if this camera uses one",
+     "expected": "Slot not damaged; card clicks in"
+    },
+    {
+     "no": 9,
+     "module": "Camera",
+     "name": "Wi-Fi",
+     "how": "Power the camera near the Omni Box",
+     "expected": "Camera joins the Omni Box Wi-Fi and shows online"
+    },
+    {
+     "no": 10,
+     "module": "Camera",
+     "name": "Firmware version",
+     "how": "Check the firmware on the camera page of the Omni Box",
+     "expected": "Shows the expected version"
+    },
+    {
+     "no": 11,
+     "module": "Camera",
+     "name": "Live video",
+     "how": "Look at the camera's video",
+     "expected": "Live, clear, in focus, correct way up"
+    },
+    {
+     "no": 12,
+     "module": "Camera",
+     "name": "Person detection",
+     "how": "Walk in front of the camera",
+     "expected": "Box follows the person"
+    },
+    {
+     "no": 13,
+     "module": "Run test",
+     "name": "Reconnect",
+     "how": "Switch the camera off and on again",
+     "expected": "Camera is back online by itself"
+    },
+    {
+     "no": 14,
+     "module": "Run test",
+     "name": "1 hour run",
+     "how": "Leave the camera running for 1 hour",
+     "expected": "No disconnect; not too hot to touch"
+    }
+   ],
+   "devices": {},
+   "removedModules": []
+  },
+  "MaixCam": {
+   "fields": [
+    {
+     "key": "serial",
+     "label": "Serial number"
+    },
+    {
+     "key": "firmware",
+     "label": "Firmware version"
+    }
+   ],
+   "tests": [
+    {
+     "no": 1,
+     "module": "Box and body",
+     "name": "Box and contents",
+     "how": "Open the box. Check every item against the packing list",
+     "expected": "Nothing missing; box not damaged"
+    },
+    {
+     "no": 2,
+     "module": "Box and body",
+     "name": "Housing not broken",
+     "how": "Look at every side of the housing",
+     "expected": "No cracks, dents or loose parts"
+    },
+    {
+     "no": 3,
+     "module": "Box and body",
+     "name": "Label and serial number",
+     "how": "Read the label",
+     "expected": "Serial number is readable and matches the box"
+    },
+    {
+     "no": 4,
+     "module": "Box and body",
+     "name": "Lens",
+     "how": "Look at the lens",
+     "expected": "No scratches, cracks or dirt"
+    },
+    {
+     "no": 5,
+     "module": "Power",
+     "name": "Power on",
+     "how": "Connect 5 V to the USB-C port",
+     "expected": "Camera starts and the RAMS app runs by itself within 1 minute"
+    },
+    {
+     "no": 6,
+     "module": "Ports and slots",
+     "name": "USB-C port",
+     "how": "Look at the port and plug the cable in",
+     "expected": "Not damaged; cable fits firmly"
+    },
+    {
+     "no": 7,
+     "module": "Ports and slots",
+     "name": "Memory card",
+     "how": "Check the memory card (TF card) in its slot",
+     "expected": "Card is fully in; slot not damaged"
+    },
+    {
+     "no": 8,
+     "module": "Ports and slots",
+     "name": "Built-in screen (if fitted)",
+     "how": "Look at the camera's own screen and tap it",
+     "expected": "Picture shows; touch works"
+    },
+    {
+     "no": 9,
+     "module": "Camera",
+     "name": "Camera sensor",
+     "how": "Look at the camera's live video for 2 minutes",
+     "expected": "Live picture; never black or frozen"
+    },
+    {
+     "no": 10,
+     "module": "Camera",
+     "name": "Picture quality",
+     "how": "Stand 1 m in front of the camera",
+     "expected": "Face is clear and in focus"
+    },
+    {
+     "no": 11,
+     "module": "Camera",
+     "name": "Wi-Fi",
+     "how": "Power the camera near the Omni Box",
+     "expected": "Camera joins the Omni Box Wi-Fi and shows online"
+    },
+    {
+     "no": 12,
+     "module": "Camera",
+     "name": "Firmware version",
+     "how": "Check the camera's app or firmware version",
+     "expected": "Shows the expected version"
+    },
+    {
+     "no": 13,
+     "module": "Camera",
+     "name": "Face detection",
+     "how": "Look at the camera",
+     "expected": "Face box appears on the face"
+    },
+    {
+     "no": 14,
+     "module": "Run test",
+     "name": "Reconnect",
+     "how": "Switch the camera off and on again",
+     "expected": "Camera is back online by itself"
+    },
+    {
+     "no": 15,
+     "module": "Run test",
+     "name": "1 hour run",
+     "how": "Leave the camera running for 1 hour",
+     "expected": "No freeze or restart; not too hot to touch"
+    }
+   ],
+   "devices": {},
+   "removedModules": []
+  }
+ }
+}

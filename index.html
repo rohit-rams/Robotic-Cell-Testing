@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
-<title>Robotic Cell Testing Dashboard</title>
+<title>Testing Dashboard</title>
 <style>
 :root{--page:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--line:#e1e0d9;--good:#0ca30c;--bad:#d03b3b;--none:#c3c2b7}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0d0d0d;--card:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--line:#2c2c2a;--none:#52514e}}
@@ -40,10 +40,10 @@ td.st{white-space:nowrap}small{color:var(--ink2);display:block}
 .seg{display:flex}header .seg button{border-radius:0}header .seg button:first-child{border-radius:6px 0 0 6px}header .seg button:last-child{border-radius:0 6px 6px 0}header .seg button[aria-pressed=true]{background:#ff6a00;border-color:#ff6a00;color:#111;font-weight:600}
 .grow{flex:1;min-width:220px}.primary{background:#ff6a00;border-color:#ff6a00;color:#111;font-weight:600}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 td select,td input,td textarea{width:100%;min-width:130px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}td textarea{min-width:220px;margin-bottom:4px;resize:vertical}
-tr.changed{box-shadow:inset 3px 0 0 #ff6a00}#msg{margin-top:8px;min-height:1.4em}
+#fields{display:contents}tr.changed{box-shadow:inset 3px 0 0 #ff6a00}#msg{margin-top:8px;min-height:1.4em}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(320px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog input{width:100%;font-size:16px}#lockError,#ntError{color:var(--bad);min-height:1.5em;margin:6px 0}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.head h2{margin:0}dialog#newTest{width:min(480px,94vw)}#newTest label{margin-bottom:10px}#newTest textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;resize:vertical}
-td .remove{margin-top:6px;padding:3px 8px;font-size:13px}
+td.del{width:1%;text-align:right}td .remove{padding:3px 8px;font-size:13px;background:#ff6a00;border-color:#ff6a00;color:#111;font-weight:600}td .remove:hover{background:#e65f00;border-color:#e65f00}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:5px;font-size:13px;display:none;z-index:9}
 @media (max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}.mod{grid-template-columns:1fr 60px}.mod .bar{grid-column:1/-1;grid-row:2}}
 </style>
@@ -113,14 +113,14 @@ l0 120 -90 0 c-89 0 -90 0 -90 -25 0 -24 3 -25 60 -25 l61 0 -3 -57 c-3 -55
 -30 -7z"/>
   </g>
   <path d="M1264,353 L1357,353 L1357,445 L1332,445 L1332,378 L1264,378 Z" fill="#FF6A00"/>
-</svg><div><h1>Robotic Cell Testing Dashboard</h1><div class="sub" id="meta"></div></div></div><div class="row"><div class="seg" role="group" aria-label="Mode"><button id="viewBtn" type="button">View</button><button id="testBtn" type="button">Tester</button></div><button id="theme" type="button">Light / Dark</button></div></header>
+</svg><div class="sub" id="meta"></div></div><div class="row"><div class="seg" role="group" aria-label="Dashboard"><button id="dashProduct" type="button">Product testing</button><button id="dashUnit" type="button">Unit testing</button></div><div class="seg" role="group" aria-label="Mode"><button id="viewBtn" type="button">View</button><button id="testBtn" type="button">Tester</button></div><button id="theme" type="button">Light / Dark</button></div></header>
 <section class="card"><div class="row">
+<label><span id="pickLabel">Product</span><select id="product"></select></label>
 <label>Device Name<select id="device"></select></label>
 <label class="edit" hidden>New device name<input id="newName" maxlength="40" placeholder="Demo02"></label>
 <button id="addDevice" class="edit" type="button" hidden>Add device</button>
 <label class="edit" hidden>Tester name<input id="tester" maxlength="40" placeholder="Your name" autocomplete="name"></label>
-<label class="edit" hidden>Camera 1 firmware<input id="camera1" maxlength="40"></label>
-<label class="edit" hidden>Camera 2 firmware<input id="camera2" maxlength="40"></label>
+<span id="fields" class="edit" hidden></span>
 <label class="edit" hidden>Final result<select id="result"><option value="">Not signed off</option><option>OK</option><option>Not OK</option></select></label>
 <span class="grow"></span><button id="discard" class="edit" type="button" hidden>Discard my changes</button><button id="csv" type="button">Download CSV</button></div><div id="msg" role="status"></div></section>
 <dialog id="lock" aria-labelledby="lockTitle"><form id="lockForm"><h2 id="lockTitle">Tester password</h2><input id="pass" type="password" autocomplete="off" aria-label="Tester password"><div id="lockError" role="alert"></div><div class="row"><button class="primary" type="submit">Open Tester</button><button id="lockCancel" type="button">Cancel</button></div></form></dialog>
@@ -128,7 +128,7 @@ l0 120 -90 0 c-89 0 -90 0 -90 -25 0 -24 3 -25 60 -25 l61 0 -3 -57 c-3 -55
 <section class="card"><h2>Overall progress</h2><div class="bar" id="overall"></div><div class="legend" id="legend"></div></section>
 <section class="card"><h2>Needs attention</h2><ul id="attention"></ul></section>
 <section class="card"><h2>By module</h2><div id="modules"></div><small>Counts show Working out of total. Click a module to filter the table.</small></section>
-<section class="card"><div class="head"><h2>Test cases</h2><button id="addTest" class="primary edit" type="button" hidden>+ Add test case</button></div>
+<section class="card"><div class="head"><h2>Test cases</h2><span class="row"><button id="restoreTests" type="button" hidden>Restore deleted test cases</button><button id="addTest" class="primary edit" type="button" hidden>+ Add test case</button></span></div>
 <dialog id="newTest" aria-labelledby="newTitle"><form id="newForm"><h2 id="newTitle">Add test case</h2>
 <label>Module (choose one or type a new one)<input id="ntModule" list="ntModules" maxlength="60" required></label><datalist id="ntModules"></datalist>
 <label>Test case<input id="ntName" maxlength="100" required></label>
@@ -137,57 +137,73 @@ l0 120 -90 0 c-89 0 -90 0 -90 -25 0 -24 3 -25 60 -25 l61 0 -3 -57 c-3 -55
 <div id="ntError" role="alert"></div><div class="row"><button class="primary" type="submit">Add</button><button id="ntCancel" type="button">Cancel</button></div></form></dialog>
 <div class="filters"><select id="fm" aria-label="Module"></select><select id="fs" aria-label="Status"></select><select id="ft" aria-label="Tested by"></select><input id="fq" type="search" placeholder="Search test cases" aria-label="Search"></div>
 <div class="sub" id="shown"></div>
-<div class="scroll"><table><thead><tr><th>No</th><th>Test case</th><th>Status</th><th>Tested by</th><th>Date</th><th>Result and remarks</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>No</th><th>Test case</th><th>Status</th><th>Tested by</th><th>Date</th><th>Result and remarks</th><th class="edit" hidden></th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 </main>
 <div id="tip"></div>
 <script>
 "use strict";
-const FILE="results.json",PASS_SHA256="75c1354b3457f0e5d64dd66f4a00614abfaef73fa8b540784b2b231d1ea978cd";
+// two dashboards: products (checks when a part is received) and units (tests of a built system)
+const DASH={product:{file:"products.json",label:"Product"},unit:{file:"units.json",label:"Unit"}},PASS_SHA256="75c1354b3457f0e5d64dd66f4a00614abfaef73fa8b540784b2b231d1ea978cd";
 const S=["Working","Not Working","Not Tested"],ICON={"Working":"✓","Not Working":"✕","Not Tested":"–"};
 const $=(i)=>document.getElementById(i),key=(s)=>s.replace(/ /g,""),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const badge=(s)=>{const f=document.createDocumentFragment();f.append(el("span",ICON[s],"dot "+key(s)),s);return f};
-const count=(list,s)=>list.filter(t=>t.status===s).length,pct=(n,d)=>Math.round(n*100/d)+"%";
+const count=(list,s)=>list.filter(t=>t.status===s).length,pct=(n,d)=>(d?Math.round(n*100/d):0)+"%";
 const today=()=>{const d=new Date(),p=(n)=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()};
 const store={get:(k)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}},del:(k)=>{try{localStorage.removeItem(k)}catch{}}};
 const session={get:(k)=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}}};
-const BLANK={status:"Not Tested",actual:"",tester:"",date:"",remarks:""},INFO=["camera1","camera2","result"];
+const BLANK={status:"Not Tested",actual:"",tester:"",date:"",remarks:""};
 
-// published = results.json; draft = this browser's unsaved changes: {device:{results:{no:{...}},info:{...},isNew}}
-let published,draft={},added=[],device="",mode="view",T=[];
-try{const a=JSON.parse(store.get("rc-tests"));if(Array.isArray(a))added=a}catch{}
-const allTests=()=>[...published.tests,...added];
+// published = the dashboard's file: {items:{name:{fields,tests,devices,removedModules}}}; P = the chosen product or unit
+// per item, this browser keeps: draft = unsaved changes {device:{results:{no:{...}},info:{...},isNew}}, added = test cases added here,
+// removed = numbers of published test cases deleted here
+let dash="product",published,P,product="",allDraft={},allAdded={},allRemoved={},draft={},added=[],removed=[],device="",mode="view",T=[];
+const isObj=(o)=>!!o&&typeof o==="object"&&!Array.isArray(o),K=(k)=>"pt-"+dash+"-"+k,label=()=>DASH[dash].label;
+const fields=()=>Array.isArray(P.fields)?P.fields:[],infoKeys=()=>[...fields().map(f=>f.key),"result"];
+function useProduct(p){
+  product=p;P=published.items[p];if(!Array.isArray(P.tests))P.tests=[];if(!isObj(P.devices))P.devices={};
+  if(!own(allDraft,p)||!isObj(allDraft[p]))allDraft[p]={};if(!own(allAdded,p)||!Array.isArray(allAdded[p]))allAdded[p]=[];
+  if(!own(allRemoved,p)||!Array.isArray(allRemoved[p]))allRemoved[p]=[];
+  draft=allDraft[p];added=allAdded[p];removed=allRemoved[p];
+}
+function pickDevice(){const saved=store.get(K("device:"+product)),list=devices();device=list.includes(saved)?saved:(list[0]||"")}
+const allTests=()=>[...P.tests.filter(t=>!removed.includes(t.no)),...added];
+// numbers of deleted test cases are never given again, so old results cannot attach to a new test
+const lastNo=()=>Math.max(0,...P.tests.map(t=>t.no),...(Array.isArray(P.removedTests)?P.removedTests:[]).map(t=>+t.no||0),...added.map(t=>t.no));
 const same=(a,b)=>a.module.trim().toLowerCase()===b.module.trim().toLowerCase()&&a.name.trim().toLowerCase()===b.name.trim().toLowerCase();
 // after results are published, an added test may now be official, or its number may be taken: renumber
 function reconcile(){
-  const used=new Set(published.tests.map(t=>t.no)),moves=new Map(),left=[];let next=Math.max(0,...allTests().map(t=>t.no));
-  for(const t of added){const official=published.tests.find(p=>same(p,t));let no=official?official.no:t.no;
+  const still=removed.filter(no=>P.tests.some(t=>t.no===no));  // a deletion that is now published is done
+  if(still.length!==removed.length){removed=still;keep()}
+  const used=new Set([...P.tests.map(t=>t.no),...(Array.isArray(P.removedTests)?P.removedTests:[]).map(t=>+t.no||0)]),moves=new Map(),left=[];let next=lastNo();
+  for(const t of added){const official=P.tests.find(p=>same(p,t));let no=official?official.no:t.no;
     if(!official){if(used.has(no))no=++next;used.add(no);left.push({...t,no})}
     if(no!==t.no)moves.set(t.no,no)}
   if(!moves.size&&left.length===added.length)return;
   for(const d of Object.values(draft))d.results=Object.fromEntries(Object.entries(d.results||{}).map(([k,v])=>[moves.get(+k)||k,v]));
   added=left;keep();
 }
-try{draft=JSON.parse(store.get("rc-draft"))||{}}catch{}
-function keep(){if(!store.set("rc-draft",JSON.stringify(draft))||!store.set("rc-tests",JSON.stringify(added)))message("This browser cannot keep drafts. Use Download CSV before closing.")}
+function keep(){allDraft[product]=draft;allAdded[product]=added;allRemoved[product]=removed;
+  if(!store.set(K("draft"),JSON.stringify(allDraft))||!store.set(K("tests"),JSON.stringify(allAdded))||!store.set(K("removed"),JSON.stringify(allRemoved)))message("This browser cannot keep drafts. Use Download CSV before closing.")}
 const message=(t)=>$("msg").textContent=t;
-const devices=()=>[...new Set([...Object.keys(published.devices),...Object.keys(draft)])];
-const pending=()=>added.length+Object.values(draft).reduce((n,d)=>n+Object.keys(d.results||{}).length+Object.keys(d.info||{}).length+(d.isNew?1:0),0);
+const devices=()=>[...new Set([...Object.keys(P.devices),...Object.keys(draft)])];
+const pending=()=>added.length+removed.length+Object.values(draft).reduce((n,d)=>n+Object.keys(d.results||{}).length+Object.keys(d.info||{}).length+(d.isNew?1:0),0);
 
 // one device's data with this browser's changes on top
 function current(){
-  const base=own(published.devices,device)?published.devices[device]:{results:{}},d=(own(draft,device)&&draft[device])||{};
-  const info={};for(const k of INFO)info[k]=(d.info&&own(d.info,k)?d.info[k]:base[k])||"";
+  const base=own(P.devices,device)?P.devices[device]:{results:{}},d=(own(draft,device)&&draft[device])||{},saved=base.results||{};
+  const info={};for(const k of infoKeys())info[k]=(d.info&&own(d.info,k)?d.info[k]:base[k])||"";
   info.updated=base.updated||"";
   const tests=allTests().map(t=>{const changed=!!(d.results&&d.results[t.no]);
     const isAdded=added.some(a=>a.no===t.no);
-    return {...t,isAdded,...BLANK,...(base.results[t.no]||{}),...(changed?d.results[t.no]:{}),changed:changed||isAdded}});
+    return {...t,isAdded,...BLANK,...(saved[t.no]||{}),...(changed?d.results[t.no]:{}),changed:changed||isAdded}});
   return {info,tests};
 }
 const entry=()=>{if(!own(draft,device))draft[device]={results:{},info:{}};const d=draft[device];d.results=d.results||{};d.info=d.info||{};return d};
 
 function setResult(no,field,value){
+  if(!device){message("Add a device first.");return renderRows()}
   if(field==="status"&&value!=="Not Tested"&&!$("tester").value.trim()){message("Enter the tester name first.");$("tester").focus();return renderRows()}
   const t=T.find(x=>x.no===no),r={status:t.status,actual:t.actual,tester:t.tester,date:t.date,remarks:t.remarks};
   r[field]=value;
@@ -205,15 +221,19 @@ function bar(box,list,label){for(const s of S){const n=count(list,s);if(!n)conti
 function renderSummary(){
   const {info,tests}=current();T.forEach((t,i)=>Object.assign(t,tests[i]));
   const n=pending();
-  $("meta").textContent=["Device: "+device,"Camera firmware: "+([...new Set([info.camera1,info.camera2].filter(Boolean))].join(", ")||"not recorded"),"Final result: "+(info.result||"not signed off"),n?"Has changes only in this browser":info.updated?"Updated "+info.updated:"Not published yet"].join("  |  ");
-  $("discard").disabled=!n;
+  $("meta").textContent=[label()+": "+product,...(device?["Device: "+device,...fields().map(f=>f.label+": "+(info[f.key]||"not recorded")),"Final result: "+(info.result||"not signed off")]:["No devices yet"]),
+    n?"Has changes only in this browser":device?(info.updated?"Updated "+info.updated:"Not published yet"):""].filter(Boolean).join("  |  ");
+  $("discard").disabled=!n;$("csv").disabled=!device&&!added.length&&!removed.length;  // a test list change can be shared without a device
   for(const i of ["tiles","overall","attention","modules"])$(i).replaceChildren();
   for(const s of [null,...S]){const c=el("div",null,"card"),h=el("div",null,"sub"),v=s?count(T,s):T.length;
     if(s)h.append(badge(s));else h.textContent="Total tests";
     c.append(h,el("b",v),el("span",s?pct(v,T.length)+" of all":"test cases","sub"));$("tiles").append(c)}
   bar($("overall"),T,"");
   const a=[];
+  if(!T.length)a.push("No test cases yet for "+product+". In Tester mode press + Add test case");
+  if(!device)a.push("No devices yet for "+product+". In Tester mode type a device name and press Add device");
   if(n)a.push(n+" change(s) are only in this browser. Use Download CSV to share them");
+  if(removed.length)a.push("Test cases deleted in this browser: "+removed.join(", "));
   for(const t of T.filter(t=>t.status==="Not Working"))a.push("Test "+t.no+" is Not Working: "+t.name+(t.remarks?" ("+t.remarks+")":""));
   const noName=T.filter(t=>t.status!=="Not Tested"&&(!t.tester||!t.date));
   if(noName.length)a.push("Result entered without tester name or date: tests "+noName.map(t=>t.no).join(", "));
@@ -229,27 +249,33 @@ function renderSummary(){
 function input(tag,value,label,max,onValue){const e=el(tag);e.value=value;e.maxLength=max;e.placeholder=label;e.setAttribute("aria-label",label);e.oninput=()=>onValue(e.value);return e}
 
 function renderRows(){
-  const m=$("fm").value,s=$("fs").value,w=$("ft").value,q=$("fq").value.toLowerCase(),edit=mode==="test";
+  const m=$("fm").value,s=$("fs").value,w=$("ft").value,q=$("fq").value.toLowerCase(),tester=mode==="test",edit=tester&&!!device;
   const list=T.filter(t=>(!m||t.module===m)&&(!s||t.status===s)&&(!w||t.tester===w)&&(!q||[t.no,t.module,t.name,t.how,t.expected,t.actual,t.remarks,t.tester].join(" ").toLowerCase().includes(q)));
   $("rows").replaceChildren(...list.map(t=>{const r=el("tr",null,t.changed?"changed":""),n=el("td",t.name);
-    n.append(el("small",t.module+" - "+t.expected));if(edit)n.append(el("small","How to test: "+t.how));
+    n.append(el("small",t.module+" - "+t.expected));if(tester)n.append(el("small","How to test: "+t.how));
     const st=el("td",null,"st"),res=el("td");
     if(edit){const sel=el("select");sel.setAttribute("aria-label","Status of test "+t.no);for(const x of S)sel.append(el("option",x));sel.value=t.status;sel.onchange=()=>setResult(t.no,"status",sel.value);st.append(sel);
       res.append(input("textarea",t.actual,"Actual result",500,v=>{setResult(t.no,"actual",v);r.className="changed"}),input("input",t.remarks,"Remarks",500,v=>{setResult(t.no,"remarks",v);r.className="changed"}))}
     else{st.append(badge(t.status));res.textContent=t.actual;if(t.remarks)res.append(el("small",t.remarks))}
-    if(edit&&t.isAdded){const x=el("button","Remove this test case","remove");x.type="button";x.onclick=()=>removeTest(t.no,t.name);n.append(x)}
-    r.append(el("td",t.no),n,st,el("td",t.tester),el("td",t.date),res);return r}));
-  $("shown").textContent="Showing "+list.length+" of "+T.length;
+    r.append(el("td",t.no),n,st,el("td",t.tester),el("td",t.date),res);
+    if(tester){const d=el("td",null,"del"),x=el("button","Delete","remove");x.type="button";x.setAttribute("aria-label","Delete test case "+t.no+": "+t.name);x.onclick=()=>deleteTest(t);d.append(x);r.append(d)}  // Tester mode: last column, on the right
+    return r}));
+  $("shown").textContent=T.length?"Showing "+list.length+" of "+T.length:"No test cases yet for "+product+".";
 }
 
 function fill(id,all,list,value){$(id).replaceChildren(...[["",all],...list.map(x=>[x,x])].map(([v,l])=>{const o=el("option",l);o.value=v;return o}));$(id).value=list.includes(value)?value:""}
 
 function render(){
-  $("device").replaceChildren(...devices().map(d=>el("option",d)));$("device").value=device;
+  $("product").value=product;
+  const list=devices();fill("device","No devices yet",list,device);$("device").firstChild.hidden=!!list.length;$("device").disabled=!list.length;
   const c=current();T=c.tests;
-  const modules=[...new Set(T.map(t=>t.module))];fill("fm","All modules",modules,$("fm").value);$("ntModules").replaceChildren(...modules.map(m=>el("option",m)));for(const k of INFO)$(k).value=c.info[k];
-  document.querySelectorAll(".edit").forEach(e=>e.hidden=mode!=="test");
+  const modules=[...new Set(T.map(t=>t.module))];fill("fm","All modules",modules,$("fm").value);$("ntModules").replaceChildren(...modules.map(m=>el("option",m)));
+  $("fields").replaceChildren(...fields().map(f=>{const l=el("label",f.label),i=el("input");i.maxLength=40;i.value=c.info[f.key];i.disabled=!device;
+    i.oninput=()=>{entry().info[f.key]=i.value.trim();keep();renderSummary()};l.append(i);return l}));
+  $("result").value=c.info.result;$("result").disabled=!device;
+  document.querySelectorAll(".edit").forEach(e=>e.hidden=mode!=="test");$("restoreTests").hidden=mode!=="test"||!removed.length;
   $("viewBtn").setAttribute("aria-pressed",mode==="view");$("testBtn").setAttribute("aria-pressed",mode==="test");
+  $("dashProduct").setAttribute("aria-pressed",dash==="product");$("dashUnit").setAttribute("aria-pressed",dash==="unit");$("pickLabel").textContent=label();
   renderSummary();renderRows();
 }
 
@@ -258,61 +284,86 @@ function addTest(){
   if(!t.module||!t.name||!t.how||!t.expected)return $("ntError").textContent="Fill in all four fields.";
   const old=allTests().find(x=>same(x,t));if(old)return $("ntError").textContent="This test case already exists: number "+old.no+".";
   t.module=(allTests().find(x=>x.module.toLowerCase()===t.module.toLowerCase())||t).module;
-  t.no=Math.max(0,...allTests().map(x=>x.no))+1;added.push(t);keep();$("newTest").close();
+  t.no=lastNo()+1;added.push(t);keep();$("newTest").close();
   for(const i of ["fm","fs","ft","fq"])$(i).value="";render();
   message("Test case "+t.no+" added. It is at the end of the table.");
   $("rows").lastElementChild.scrollIntoView({block:"center"});
 }
-function removeTest(no,name){
-  if(!confirm("Remove test case "+no+": "+name+"?"))return;
-  added=added.filter(t=>t.no!==no);for(const d of Object.values(draft))if(d.results)delete d.results[no];
-  keep();$("fm").value="";render();message("Test case removed.");
+// a test case added in this browser goes at once; a published one is hidden here and listed in the CSV,
+// and import.js deletes it for every device when the CSV is published
+function deleteTest(t){
+  if(!confirm("Delete test case "+t.no+": "+t.name+"?"+(t.isAdded?"":"\n\nIt is deleted for every device of "+product+" when your CSV is published.")))return;
+  if(t.isAdded)added=added.filter(x=>x.no!==t.no);else removed.push(t.no);
+  for(const d of Object.values(draft))if(d.results)delete d.results[t.no];
+  keep();$("fm").value="";render();message("Test case "+t.no+" deleted."+(t.isAdded?"":" Use Download CSV to share it."));
 }
 
 function downloadCsv(){
   const c=current(),q=(v)=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const rows=[["RAMS Robotic Cell - Manual Testing Sheet"],["Device Name",device],["Camera 1 Firmware",c.info.camera1],["Camera 2 Firmware",c.info.camera2],[],
+  const rows=[["RAMS "+product+" - Manual Testing Sheet"],[label(),product],["Device Name",device],...fields().map(f=>[f.label,c.info[f.key]]),[],
     ["Sr No","Module","Test Case","How To Test","Expected Result","Actual Result","Status (Working / Not Working)","Tested By","Test Date","Remarks"],
     ...c.tests.map(t=>[t.no,t.module,t.name,t.how,t.expected,t.actual,t.status,t.tester,t.date,t.remarks]),[],
-    ["Total Test Cases",c.tests.length],...S.map(s=>[s,count(c.tests,s)]),["Final Result (OK / Not OK)",c.info.result]];
+    ["Total Test Cases",c.tests.length],...S.map(s=>[s,count(c.tests,s)]),["Final Result (OK / Not OK)",c.info.result],
+    ...(removed.length?[[],["Deleted test cases"],...P.tests.filter(t=>removed.includes(t.no)).map(t=>["Deleted",t.no,t.module,t.name])]:[]),
+    ...(added.length?[[],["Added test cases"],...added.map(t=>["New",t.no,t.module,t.name])]:[])];
   const a=el("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));
-  a.download="RoboticCellTesting_"+device.replace(/ /g,"_")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.download=product.replace(/[^A-Za-z0-9]/g,"")+"Testing_"+(device||"test-list").replace(/ /g,"_")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 function wire(){
   $("viewBtn").onclick=()=>{mode="view";render()};
   const openTester=()=>{mode="test";render();if(!$("tester").value)$("tester").focus()};
-  $("testBtn").onclick=()=>{if(mode==="test")return;if(session.get("rc-unlocked"))return openTester();$("pass").value="";$("lockError").textContent="";$("lock").showModal();$("pass").focus()};
+  $("testBtn").onclick=()=>{if(mode==="test")return;if(session.get("pt-unlocked"))return openTester();$("pass").value="";$("lockError").textContent="";$("lock").showModal();$("pass").focus()};
   $("lockCancel").onclick=()=>$("lock").close();
   $("lockForm").onsubmit=async(e)=>{e.preventDefault();
     const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode($("pass").value)))].map(b=>b.toString(16).padStart(2,"0")).join("");
     if(hash!==PASS_SHA256){$("lockError").textContent="Wrong password.";$("pass").select();return}
-    session.set("rc-unlocked","1");$("pass").value="";$("lock").close();openTester()};
-  $("device").onchange=()=>{device=$("device").value;store.set("rc-device",device);message("");render()};
+    session.set("pt-unlocked","1");$("pass").value="";$("lock").close();openTester()};
+  $("dashProduct").onclick=()=>openDash("product");$("dashUnit").onclick=()=>openDash("unit");
+  $("product").onchange=()=>{useProduct($("product").value);store.set(K("pick"),product);pickDevice();for(const i of ["fm","fs","ft","fq"])$(i).value="";message("");render()};
+  $("device").onchange=()=>{device=$("device").value;store.set(K("device:"+product),device);message("");render()};
   $("addDevice").onclick=()=>{const name=$("newName").value.trim().replace(/\s+/g," ");
     if(!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$/.test(name))return message("Device name: letters, numbers, space, - or _ (start with a letter or number).");
     const found=devices().find(d=>d.toLowerCase()===name.toLowerCase());
     if(!found){draft[name]={results:{},info:{},isNew:true};keep()}
-    device=found||name;store.set("rc-device",device);$("newName").value="";render();
-    message(found?"That device already exists. It is now selected.":"Device "+name+" added. All tests are Not Tested. Start testing.")};
-  $("tester").value=store.get("rc-tester")||"";$("tester").oninput=()=>store.set("rc-tester",$("tester").value);
-  for(const k of INFO)$(k).oninput=()=>{entry().info[k]=$(k).value.trim();keep();renderSummary()};
-  $("discard").onclick=()=>{if(!confirm("Remove all changes made in this browser?"))return;draft={};added=[];store.del("rc-draft");store.del("rc-tests");if(!own(published.devices,device))device=Object.keys(published.devices)[0];render();message("Changes discarded.")};
+    device=found||name;store.set(K("device:"+product),device);$("newName").value="";render();
+    message(found?"That device already exists. It is now selected.":"Device "+name+" added to "+product+". All tests are Not Tested. Start testing.")};
+  $("tester").value=store.get("pt-tester")||store.get("rc-tester")||"";$("tester").oninput=()=>store.set("pt-tester",$("tester").value);
+  $("result").oninput=()=>{if(!device)return;entry().info.result=$("result").value;keep();renderSummary()};
+  $("discard").onclick=()=>{if(!confirm("Remove all changes made in this browser for "+product+"?"))return;draft={};added=[];removed=[];keep();if(!own(P.devices,device))device=Object.keys(P.devices)[0]||"";render();message("Changes discarded.")};
   $("csv").onclick=downloadCsv;
+  $("restoreTests").onclick=()=>{const n=removed.length;removed=[];keep();render();message(n+" deleted test case(s) are back.")};
   $("addTest").onclick=()=>{$("newForm").reset();$("ntError").textContent="";$("ntModule").value=$("fm").value;$("newTest").showModal();($("fm").value?$("ntName"):$("ntModule")).focus()};
   $("ntCancel").onclick=()=>$("newTest").close();$("newForm").onsubmit=(e)=>{e.preventDefault();addTest()};
   for(const i of ["fs","ft","fq"])$(i).oninput=renderRows;$("fm").oninput=()=>{renderSummary();renderRows()};
   $("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
 }
 
+// load one dashboard: its file, this browser's drafts for it, and the product or unit chosen last time
+async function openDash(d){
+  if(!own(DASH,d))d="product";
+  let data;
+  try{const r=await fetch(DASH[d].file+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;data=await r.json();if(!isObj(data.items)||!Object.keys(data.items).length)throw 0}
+  catch{message("Could not load the "+DASH[d].label.toLowerCase()+" list. Refresh the page.");return false}
+  dash=d;published=data;store.set("pt-dash",d);try{history.replaceState(null,"","#"+d)}catch{}
+  allDraft={};allAdded={};allRemoved={};
+  try{const a=JSON.parse(store.get(K("draft")));if(isObj(a))allDraft=a}catch{}
+  try{const a=JSON.parse(store.get(K("tests")));if(isObj(a))allAdded=a}catch{}
+  try{const a=JSON.parse(store.get(K("removed")));if(isObj(a))allRemoved=a}catch{}
+  const names=Object.keys(published.items);
+  for(const p of names){useProduct(p);reconcile()}
+  const saved=store.get(K("pick"));useProduct(names.includes(saved)?saved:names[0]);pickDevice();
+  $("product").replaceChildren(...names.map(p=>el("option",p)));
+  for(const i of ["fm","fs","ft","fq"])$(i).value="";message("");render();return true;
+}
+
 (async()=>{
-  try{const r=await fetch(FILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;published=await r.json()}
-  catch{$("meta").textContent="Could not load the results. Refresh the page.";return}
-  reconcile();
-  const saved=store.get("rc-device");device=devices().includes(saved)?saved:devices()[0];
   fill("fs","All statuses",S);
   for(const s of S){const x=el("span");x.append(badge(s));$("legend").append(x)}
-  wire();render();
+  wire();
+  addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(own(DASH,h)&&h!==dash)openDash(h)});
+  const h=location.hash.slice(1);
+  if(!await openDash(own(DASH,h)?h:store.get("pt-dash")))$("meta").textContent="Could not load the results. Refresh the page.";
 })();
 </script>
 </body>
